@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 from ..actions import BookingService
-from ..agent.openai_agent import OpenAIChatProvider
 from ..agent.models import AgentTurn, FinalAnswer, ToolResult
+from ..agent.openai_agent import OpenAIChatProvider
 from ..agent.prompts import SYSTEM_INSTRUCTION
 from ..agent.tools import InventoryTools, tool_declarations
 from .repository import StateError

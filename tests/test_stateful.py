@@ -398,40 +398,35 @@ def test_booking_cannot_change_resolved_position(setup):
     assert rows(setup[0], "bookings") == []
 
 
-def test_google_stateful_configuration_is_offline_and_unchanged(setup, monkeypatch):
-    from google.genai import types
+def test_openai_stateful_configuration_is_offline_and_unchanged(setup, monkeypatch):
+    from types import SimpleNamespace
 
-    from dubizzle_cars.agent.openai_agent import GoogleChatProvider
+    from dubizzle_cars.agent.openai_agent import DEFAULT_CHAT_MODEL, OpenAIChatProvider
 
-    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-placeholder")
     client = Mock()
-    client.models.generate_content.return_value = types.GenerateContentResponse(
-        candidates=[
-            types.Candidate(
-                finish_reason="STOP",
-                content=types.Content(
-                    role="model",
-                    parts=[
-                        types.Part.from_text(
-                            text='{"kind":"chitchat","reply":"Hello!","listing_ids":[]}'
-                        )
-                    ],
+    client.chat.completions.create.return_value = SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(
+                    content='{"kind":"chitchat","reply":"Hello!","listing_ids":[]}',
+                    tool_calls=None,
                 ),
             )
         ]
     )
-    monkeypatch.setattr("dubizzle_cars.agent.google_agent.genai.Client", Mock(return_value=client))
-    with GoogleChatProvider() as provider:
+    monkeypatch.setattr("dubizzle_cars.agent.openai_agent.OpenAI", Mock(return_value=client))
+    with OpenAIChatProvider() as provider:
         service(setup, provider).chat("Hello", "alice")
-    kwargs = client.models.generate_content.call_args.kwargs
-    assert kwargs["model"] == "gemini-3.8-flash"
-    config = kwargs["config"]
-    assert config.automatic_function_calling.disable
-    assert config.response_mime_type == "application/json"
-    assert config.response_json_schema == FinalAnswer.model_json_schema()
-    assert "SESSION CONTEXT" in config.system_instruction
-    assert "There is NO memory" not in config.system_instruction
-    assert {d.name for d in config.tools[0].function_declarations} == {
+    kwargs = client.chat.completions.create.call_args.kwargs
+    assert kwargs["model"] == DEFAULT_CHAT_MODEL
+    assert kwargs["response_format"] == {"type": "json_object"}
+    system = kwargs["messages"][0]
+    assert system["role"] == "system"
+    assert "SESSION CONTEXT" in system["content"]
+    assert "There is NO memory" not in system["content"]
+    assert {tool["function"]["name"] for tool in kwargs["tools"]} == {
         d["name"] for d in declarations()
     }
 

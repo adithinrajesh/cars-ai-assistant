@@ -1,10 +1,19 @@
 # Dubizzle Cars AI Assistant
 
-A conversational assistant for exploring the supplied dubizzle used-car inventory.
+[![CI](https://github.com/adithinrajesh/cars-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/adithinrajesh/cars-ai-assistant/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+
+A conversational assistant for exploring a used-car inventory, built as a take-home assignment for dubizzle.
 
 The application supports natural-language inventory search, multi-turn vehicle references, returning-user preference memory, simulated test-drive bookings, lead qualification, and grounded vehicle recommendations.
 
 Inventory facts always come from the supplied dataset. Missing attributes remain unknown rather than being inferred by the language model.
+
+![Inventory search in the Streamlit interface](docs/screenshots/1_inventory_search.png)
+
+More screenshots, covering follow-up questions and returning-user memory, are in [`docs/screenshots`](docs/screenshots/README.md).
+
+**Tech stack:** Python · FastAPI · Streamlit · OpenAI function calling · Gemini embeddings · Pydantic · SQLite · httpx · pytest · Ruff · uv
 
 ## Features
 
@@ -72,13 +81,15 @@ uv sync --locked
 Copy `.env.example` to `.env` and configure:
 
 ```env
-GEMINI_API_KEY=
 OPENAI_API_KEY=
+GEMINI_API_KEY=
 ```
+
+`OPENAI_API_KEY` is used for the conversational assistant.
 
 `GEMINI_API_KEY` is used for semantic inventory embeddings.
 
-`OPENAI_API_KEY` is used for the conversational assistant.
+The chat model defaults to `gpt-4o-mini`. Set `DUBIZZLE_CHAT_MODEL` to use a different OpenAI chat model.
 
 Do not commit `.env` or real API credentials.
 
@@ -209,7 +220,27 @@ Offline state smoke test:
 uv run python -m dubizzle_cars.smoke_state
 ```
 
+Continuous integration runs the test suite, lint and format checks on every push via GitHub Actions.
+
 Automated tests use fake model providers, temporary SQLite databases, temporary CSV files, and mocked HTTP transports. They do not require real API credentials.
+
+## Project Structure
+
+```text
+main.py                     FastAPI entry point (uvicorn main:app)
+streamlit_app.py            Streamlit chat interface
+src/dubizzle_cars/
+├── agent/                  Chat provider, prompts, tool validation and policy
+├── api/                    FastAPI app, routes, schemas and error handling
+├── client/                 HTTP client used by the Streamlit interface
+├── memory/                 SQLite-backed users, sessions, preferences and bookings
+├── retrieval/              Structured filtering, embeddings, cache and ranking
+├── loader.py, inventory.py Inventory loading and in-memory repository
+└── actions.py              Booking and lead-qualification services
+tests/                      Offline test suite (no API keys required)
+data/                       Supplied inventory workbook
+docs/screenshots/           Screenshots from the running application
+```
 
 ## Future Scope
 

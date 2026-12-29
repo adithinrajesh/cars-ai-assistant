@@ -24,14 +24,14 @@ def test_controlled_failure_prints_only_safe_type_and_message(monkeypatch, capsy
         monkeypatch.setenv("DUBIZZLE_CHAT_MODEL", model)
     error.__cause__ = RuntimeError("private-provider-payload")
     monkeypatch.setattr(smoke_agent, "load_inventory", Mock(return_value=[]))
-    for name in ("GoogleEmbeddingProvider", "GoogleChatProvider", "SemanticRanker"):
+    for name in ("GoogleEmbeddingProvider", "OpenAIChatProvider", "SemanticRanker"):
         monkeypatch.setattr(smoke_agent, name, MagicMock())
     agent = Mock()
     agent.chat.side_effect = error
     monkeypatch.setattr(smoke_agent, "AgentService", Mock(return_value=agent))
 
     assert smoke_agent.main([]) == 1
-    smoke_agent.GoogleChatProvider.assert_called_once_with(model or "gemini-3.8-flash")
+    smoke_agent.OpenAIChatProvider.assert_called_once_with(model or smoke_agent.DEFAULT_CHAT_MODEL)
 
     captured = capsys.readouterr()
     assert captured.out == ""

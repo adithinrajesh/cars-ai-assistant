@@ -4,11 +4,9 @@ These screenshots were captured from the live FastAPI + Streamlit application an
 
 ## Multi-turn inventory conversation
 
-The first four screenshots show a single conversation where the assistant searches the supplied inventory and maintains vehicle context across follow-up questions.
+The first three screenshots show a single conversation where the assistant searches the supplied inventory and maintains vehicle context across follow-up questions.
 
 ### 1. Inventory search
-
-**File:** `Screenshot 2026-09-10 151629.png`
 
 The user asks:
 
@@ -16,11 +14,9 @@ The user asks:
 
 The assistant retrieves matching cars from the supplied inventory and presents source-grounded listing information and vehicle images.
 
-![Inventory search](<Screenshot 2026-09-10 151629.png>)
+![Inventory search](1_inventory_search.png)
 
 ### 2. Positional follow-up
-
-**File:** `Screenshot 2026-09-10 151657.png`
 
 The user follows up with:
 
@@ -28,11 +24,9 @@ The user follows up with:
 
 The assistant resolves "the first one" using the ordered search results stored in the current session and returns details for the same listing.
 
-![Positional follow-up](<Screenshot 2026-09-10 151657.png>)
+![Positional follow-up](2_positional_follow_up.png)
 
 ### 3. Contextual warranty follow-up
-
-**File:** `Screenshot 2026-09-10 151719.png`
 
 The user then asks:
 
@@ -42,13 +36,11 @@ The assistant keeps the previously selected vehicle in context without requiring
 
 Because the source listing does not specify warranty information, the assistant reports that the information is not specified rather than inventing an answer.
 
-![Warranty follow-up](<Screenshot 2026-09-10 151709.png>)
+![Warranty follow-up](3_warranty_follow_up.png)
 
 ## Returning-user memory
 
 ### 4. Preference persistence across sessions
-
-**File:** `Screenshot 2026-09-10 151833.png`
 
 This screenshot demonstrates long-term memory for a returning user.
 
@@ -56,7 +48,7 @@ A new conversation has been created for the same stable user ID, while previousl
 
 This demonstrates that user preferences persist independently of the individual conversation session.
 
-![Returning-user memory](<Screenshot 2026-09-10 151833.png>)
+![Returning-user memory](4_returning_user_memory.png)
 
 ---
 
