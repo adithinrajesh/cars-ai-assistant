@@ -180,10 +180,6 @@ class InventoryTools:
                 raise ValueError("Tool returned a car outside the repository")
             return result
         except Exception:
-            import traceback
-            print("=== DEBUG: ToolExecutionError root cause ===")
-            traceback.print_exc()
-            print("=== END DEBUG ===")
             raise ToolExecutionError("Inventory tool execution failed") from None
 
     def _search_inventory(self, arguments: SearchArguments) -> ToolResult:

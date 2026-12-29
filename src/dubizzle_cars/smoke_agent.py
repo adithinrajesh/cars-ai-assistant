@@ -9,7 +9,7 @@ from pathlib import Path
 from . import InMemoryInventory, load_inventory
 from .agent import AgentService
 from .agent.errors import AgentError
-from .agent.openai_agent import GoogleChatProvider
+from .agent.openai_agent import DEFAULT_CHAT_MODEL, OpenAIChatProvider
 from .agent.tools import InventoryTools
 from .retrieval import EmbeddingCache, InventorySearchService, RetrievalError, SemanticRanker
 from .retrieval.google_embeddings import GoogleEmbeddingProvider
@@ -17,12 +17,12 @@ from .retrieval.google_embeddings import GoogleEmbeddingProvider
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Manual Gemini agent check; generation/embedding calls use API quota."
+        description="Manual agent check; OpenAI chat and Gemini embedding calls use API quota."
     )
     parser.add_argument("--workbook", type=Path, default=Path("data/sample_cars_dataset.xlsx"))
     parser.add_argument("--cache", type=Path, default=Path(".cache/inventory_embeddings.json"))
     parser.add_argument(
-        "--model", default=os.environ.get("DUBIZZLE_CHAT_MODEL", "gemini-3.8-flash")
+        "--model", default=os.environ.get("DUBIZZLE_CHAT_MODEL", DEFAULT_CHAT_MODEL)
     )
     args = parser.parse_args(argv)
     cars = load_inventory(args.workbook)
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with (
             GoogleEmbeddingProvider(cars) as embeddings,
-            GoogleChatProvider(args.model) as conversation,
+            OpenAIChatProvider(args.model) as conversation,
         ):
             search = InventorySearchService(
                 repository,

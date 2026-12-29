@@ -8,6 +8,7 @@ from dubizzle_cars import Car, InMemoryInventory
 from dubizzle_cars.agent import AgentReply
 from dubizzle_cars.agent.errors import AgentProviderError
 from dubizzle_cars.agent.models import AgentTurn, FinalAnswer, ToolCall
+from dubizzle_cars.agent.openai_agent import DEFAULT_CHAT_MODEL
 from dubizzle_cars.api.app import create_app
 from dubizzle_cars.api.dependencies import get_agent_service
 from dubizzle_cars.api.settings import ApiSettings
@@ -144,15 +145,15 @@ def test_missing_key_and_mocked_failure_have_safe_503(caplog):
 
 def test_default_chat_model(monkeypatch):
     monkeypatch.delenv("DUBIZZLE_CHAT_MODEL", raising=False)
-    assert ApiSettings().chat_model == "gemini-3.8-flash"
-    assert ApiSettings.from_environment().chat_model == "gemini-3.8-flash"
+    assert ApiSettings().chat_model == DEFAULT_CHAT_MODEL
+    assert ApiSettings.from_environment().chat_model == DEFAULT_CHAT_MODEL
 
 
 def test_agent_injection_model_configuration_and_owned_cleanup(monkeypatch):
     monkeypatch.setenv("DUBIZZLE_CHAT_MODEL", "configured-chat-model")
     provider = Mock()
     factory = Mock(return_value=provider)
-    monkeypatch.setattr("dubizzle_cars.api.app.GoogleChatProvider", factory)
+    monkeypatch.setattr("dubizzle_cars.api.app.OpenAIChatProvider", factory)
     settings = ApiSettings.from_environment()
     assert settings.chat_model == "configured-chat-model"
     with TestClient(create_app(settings, repository=InMemoryInventory([]))) as client:

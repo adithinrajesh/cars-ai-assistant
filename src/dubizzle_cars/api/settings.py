@@ -4,13 +4,15 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..agent.openai_agent import DEFAULT_CHAT_MODEL
+
 
 @dataclass(frozen=True, slots=True)
 class ApiSettings:
     workbook_path: Path = Path("data/sample_cars_dataset.xlsx")
     cache_path: Path = Path(".cache/inventory_embeddings.json")
     semantic_enabled: bool = True
-    chat_model: str = "gemini-3.8-flash"
+    chat_model: str = DEFAULT_CHAT_MODEL
     state_db_path: Path = Path("data/dubizzle_assistant.db")
     leads_csv_path: Path = Path("data/leads.csv")
 
@@ -27,7 +29,7 @@ class ApiSettings:
                 os.environ.get("DUBIZZLE_EMBEDDING_CACHE_PATH", ".cache/inventory_embeddings.json")
             ),
             semantic_enabled=enabled == "true",
-            chat_model=os.environ.get("DUBIZZLE_CHAT_MODEL", "gemini-3.8-flash"),
+            chat_model=os.environ.get("DUBIZZLE_CHAT_MODEL", DEFAULT_CHAT_MODEL),
             state_db_path=Path(
                 os.environ.get("DUBIZZLE_STATE_DB_PATH", "data/dubizzle_assistant.db")
             ),

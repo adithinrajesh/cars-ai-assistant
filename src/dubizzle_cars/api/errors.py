@@ -13,10 +13,6 @@ from ..retrieval.errors import RetrievalError
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AgentError)
     async def agent_error(request: Request, exc: AgentError) -> JSONResponse:
-        import traceback
-        print(f"=== DEBUG: AgentError handler caught {type(exc).__name__}: {exc} ===")
-        traceback.print_exc()
-        print("=== END DEBUG ===")
         return JSONResponse(
             status_code=503,
             content={"detail": "The conversational assistant is currently unavailable."},
@@ -51,8 +47,4 @@ def register_error_handlers(app: FastAPI) -> None:
         try:
             return await call_next(request)
         except Exception:
-            import traceback
-            print("=== DEBUG: unhandled exception in middleware ===")
-            traceback.print_exc()
-            print("=== END DEBUG ===")
             return JSONResponse(status_code=500, content={"detail": "Internal server error."})

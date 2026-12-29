@@ -13,7 +13,12 @@ def image_url(value):
         return None
     try:
         parsed = urlsplit(value.strip())
-        if parsed.scheme in {"http", "https"} and parsed.hostname and not parsed.username and not parsed.password:
+        if (
+            parsed.scheme in {"http", "https"}
+            and parsed.hostname
+            and not parsed.username
+            and not parsed.password
+        ):
             return value.strip()
     except ValueError:
         pass
@@ -34,7 +39,7 @@ def render_car(car, position):
             st.markdown(
                 '<div style="width:100%;height:160px;background:#1a1d24;border-radius:8px;'
                 'display:flex;align-items:center;justify-content:center;color:#666;font-size:0.85rem;">'
-                'No photo available</div>',
+                "No photo available</div>",
                 unsafe_allow_html=True,
             )
         st.markdown(f"**{position}. {heading or 'Vehicle listing'}**")
@@ -167,19 +172,27 @@ def main():
                 st.text(f"User: {st.session_state.user_id}")
                 st.caption(f"Session: {st.session_state.session_id}")
                 if st.session_state.returning_user:
-                    st.info("Welcome back. Your saved car preferences are available in this new conversation.")
+                    st.info(
+                        "Welcome back. Your saved car preferences are available in this new conversation."
+                    )
                 else:
-                    st.caption("New user. Preferences will be remembered when supported by your searches.")
+                    st.caption(
+                        "New user. Preferences will be remembered when supported by your searches."
+                    )
                 if st.button("New conversation", use_container_width=True):
                     try:
-                        start(client, st.session_state.user_id, st.session_state.get("display_name"))
+                        start(
+                            client, st.session_state.user_id, st.session_state.get("display_name")
+                        )
                         st.rerun()
                     except ClientError as exc:
                         st.error(str(exc))
                 with st.expander("Remembered preferences"):
                     if st.button("Refresh preferences", use_container_width=True):
                         try:
-                            st.session_state.preferences = client.profile(st.session_state.user_id).preferences
+                            st.session_state.preferences = client.profile(
+                                st.session_state.user_id
+                            ).preferences
                         except ClientError as exc:
                             st.warning(str(exc))
                     if st.session_state.preferences:
@@ -188,7 +201,9 @@ def main():
                         st.caption("No preferences loaded. Refresh to check the backend.")
 
             st.divider()
-            if "health" not in st.session_state or st.button("Check backend", use_container_width=True):
+            if "health" not in st.session_state or st.button(
+                "Check backend", use_container_width=True
+            ):
                 try:
                     st.session_state.health = client.health().inventory_count
                 except ClientError:
@@ -229,7 +244,9 @@ def main():
 
         if st.session_state.error:
             st.warning(st.session_state.error)
-            st.caption("No automatic retry. You may resubmit explicitly; a timed-out action may already have completed.")
+            st.caption(
+                "No automatic retry. You may resubmit explicitly; a timed-out action may already have completed."
+            )
 
         typed_message = st.chat_input(
             "Ask about cars...", disabled=not st.session_state.session_id, max_chars=8000
@@ -246,7 +263,9 @@ def main():
             st.session_state.error = None
             try:
                 with st.spinner("Checking with the assistant..."):
-                    response = client.chat(message, st.session_state.user_id, st.session_state.session_id)
+                    response = client.chat(
+                        message, st.session_state.user_id, st.session_state.session_id
+                    )
                 if response.session_id:
                     st.session_state.session_id = response.session_id
                 st.session_state.messages.append(
